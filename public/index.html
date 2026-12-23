@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>嘉義市即時火災通報</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>🚒 嘉義市即時火災通報</h1>
+  <p class="sub">資料來源：嘉義市政府消防局「火警案件即時災情」</p>
+  <div class="bar">
+    <div>目前案件：<strong id="count">—</strong> 件</div>
+    <div>最後同步：<span id="updated">同步中…</span></div>
+    <button id="refresh" type="button">立即更新</button>
+  </div>
+  <p id="warn" class="warn" hidden></p>
+  <section id="list"><p class="empty">同步中…</p></section>
+  <div class="actions">
+    <a class="call" href="tel:119">📞 緊急通報 119</a>
+    <a class="source" href="https://cyfd.chiayi.gov.tw/DisasterPrevent.aspx?n=12579&sms=0" target="_blank" rel="noopener">官方來源</a>
+  </div>
+  <p class="note">⚠️ 請勿前往現場圍觀，以免影響救災。頁面約每 15 秒自動更新，資料以消防局官方公布為準；緊急狀況請直接撥打 119。</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

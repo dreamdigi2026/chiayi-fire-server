@@ -1,0 +1,21 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#fff7f2;color:#222}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:28px;margin:8px 0 4px}
+.sub{color:#666;margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#fff;border:1px solid #f0d9c8;border-radius:12px;padding:12px 16px}
+.bar strong{font-size:22px;color:#c62828}
+#refresh{margin-left:auto;background:#c62828;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:16px;cursor:pointer}
+#refresh:disabled{opacity:.6}
+.warn{background:#fff3cd;border:1px solid #ffe08a;border-radius:8px;padding:10px 14px}
+.card{background:#fff;border:1px solid #eee;border-left:6px solid #c62828;border-radius:12px;padding:14px 16px;margin:12px 0}
+.card h2{font-size:19px;margin:0 0 8px}
+.card dl{display:grid;grid-template-columns:84px 1fr;gap:4px 10px;margin:0}
+.card dt{color:#777}.card dd{margin:0}
+.status{font-weight:700;color:#c62828}
+.empty{background:#fff;border:1px dashed #ccc;border-radius:12px;padding:28px;text-align:center;color:#555;font-size:18px}
+.actions{display:flex;gap:12px;margin:20px 0 8px}
+.actions a{flex:1;text-align:center;text-decoration:none;border-radius:10px;padding:14px;font-size:18px;font-weight:700}
+.call{background:#c62828;color:#fff}
+.source{background:#fff;color:#333;border:1px solid #ccc}
+.note{color:#666;line-height:1.6}
