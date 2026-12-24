@@ -2,6 +2,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
 const OFFICIAL_URL = 'https://cyfd.chiayi.gov.tw/Common/Getfdcaselist.ashx?mode=Page';
@@ -10,6 +11,55 @@ const REFRESH_MS = 30 * 1000;
 
 let cache = { cases: [], fetchedAt: null, ok: false, error: '尚未同步' };
 let fetching = null;
+
+// LINE webhook 暫存：記錄傳訊息給官方帳號的好友 userId，供設定好友通報時讀取。
+// 只存在記憶體，伺服器重啟／休眠喚醒後會清空；設定完成後可移除 /webhook/line 與 /api/line-users。
+const lineUsers = []; // 最近在前，去重（同 userId 更新 type/時間），最多保留 50 筆
+
+function recordLineUser(event) {
+  const userId = event && event.source && event.source.userId;
+  if (!userId) return false;
+  const entry = {
+    userId,
+    type: event.type || '',
+    sourceType: (event.source && event.source.type) || '',
+    time: new Date().toISOString(),
+    eventTimestamp: event.timestamp || null
+  };
+  const idx = lineUsers.findIndex((u) => u.userId === userId);
+  if (idx !== -1) lineUsers.splice(idx, 1);
+  lineUsers.unshift(entry);
+  if (lineUsers.length > 50) lineUsers.length = 50;
+  console.log(`LINE webhook 記錄 userId（type=${entry.type}），目前共 ${lineUsers.length} 筆`);
+  return true;
+}
+
+function verifyLineSignature(rawBody, signature) {
+  const secret = process.env.LINE_CHANNEL_SECRET;
+  if (!secret) {
+    console.log('警告：未設定 LINE_CHANNEL_SECRET，webhook 未驗證簽章，先接受請求');
+    return true;
+  }
+  if (!signature) return false;
+  const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('base64');
+  const a = Buffer.from(expected);
+  const b = Buffer.from(String(signature));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > 1024 * 1024) { reject(new Error('body too large')); req.destroy(); return; }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
 
 function stripTags(html) {
   return html.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '')
@@ -79,6 +129,27 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify(obj));
   };
   if (url.pathname === '/healthz') return json(200, { ok: true });
+  if (url.pathname === '/webhook/line' && req.method === 'POST') {
+    let raw;
+    try { raw = await readBody(req); } catch (e) { return json(400, { ok: false, error: 'bad body' }); }
+    if (!verifyLineSignature(raw, req.headers['x-line-signature'])) {
+      console.log('LINE webhook 簽章驗證失敗，拒絕請求');
+      return json(401, { ok: false, error: 'invalid signature' });
+    }
+    let recorded = 0;
+    try {
+      const body = JSON.parse(raw.toString('utf8') || '{}');
+      const events = Array.isArray(body.events) ? body.events : [];
+      for (const event of events) if (recordLineUser(event)) recorded++;
+    } catch (e) {
+      console.log('LINE webhook JSON 解析失敗：' + e.message);
+    }
+    return json(200, { ok: true, recorded });
+  }
+  if (url.pathname === '/api/line-users' && req.method === 'GET') {
+    // 暫時用途：讀取 webhook 記錄到的好友 userId，設定好友通報完成後可移除此端點。
+    return json(200, { ok: true, count: lineUsers.length, users: lineUsers, serverTime: new Date().toISOString() });
+  }
   if (url.pathname === '/api/cases') return json(200, payload());
   if (url.pathname === '/api/refresh') { await fetchOfficial(); return json(200, payload()); }
   const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
