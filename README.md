@@ -26,8 +26,8 @@
 - Webhook URL：`https://chiayi-fire-server.onrender.com/webhook/line`
   （在 LINE Developers Console → Messaging API channel → Messaging API 分頁填入 Webhook URL，
   開啟 Use webhook，再按 Verify 驗證。）
-- 好友傳訊息後，開啟 `https://chiayi-fire-server.onrender.com/api/line-users` 查看記錄到的 User ID 清單。
-- 記錄只存在伺服器記憶體（去重、保留最近 50 筆），伺服器重啟或休眠喚醒後會清空，
-  所以好友傳訊息前先開啟一次火警頁面喚醒伺服器，傳完盡快讀取清單。
+- 好友通報設定完成後，已移除公開查詢 User ID 的暫時端點，避免任何人開啟網址就能看到記錄到的 User ID。
+  之後若要再新增通報收件者，再暫時加回查詢方式，設定完立即移除。
+- 記錄只存在伺服器記憶體（去重、保留最近 50 筆），伺服器重啟或休眠喚醒後會清空。
 - 簽章驗證：若在 Render 環境變數設定 `LINE_CHANNEL_SECRET`（Channel secret，只貼 Render，不要貼聊天或 GitHub），
   伺服器會驗證 `x-line-signature`；未設定時先接受請求並在 log 警告。

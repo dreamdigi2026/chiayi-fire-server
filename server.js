@@ -13,7 +13,7 @@ let cache = { cases: [], fetchedAt: null, ok: false, error: '尚未同步' };
 let fetching = null;
 
 // LINE webhook 暫存：記錄傳訊息給官方帳號的好友 userId，供設定好友通報時讀取。
-// 只存在記憶體，伺服器重啟／休眠喚醒後會清空；設定完成後可移除 /webhook/line 與 /api/line-users。
+// 只存在記憶體，伺服器重啟／休眠喚醒後會清空。公開查詢端點已於好友設定完成後移除，不對外提供 User ID 清單。
 const lineUsers = []; // 最近在前，去重（同 userId 更新 type/時間），最多保留 50 筆
 
 function recordLineUser(event) {
@@ -145,10 +145,6 @@ const server = http.createServer(async (req, res) => {
       console.log('LINE webhook JSON 解析失敗：' + e.message);
     }
     return json(200, { ok: true, recorded });
-  }
-  if (url.pathname === '/api/line-users' && req.method === 'GET') {
-    // 暫時用途：讀取 webhook 記錄到的好友 userId，設定好友通報完成後可移除此端點。
-    return json(200, { ok: true, count: lineUsers.length, users: lineUsers, serverTime: new Date().toISOString() });
   }
   if (url.pathname === '/api/cases') return json(200, payload());
   if (url.pathname === '/api/refresh') { await fetchOfficial(); return json(200, payload()); }
