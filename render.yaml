@@ -1,7 +1,7 @@
 services:
   - type: web
-    name: repair-system
-    runtime: node
+    name: chiayi-fire
+    env: node
     plan: free
     buildCommand: npm install
     startCommand: npm start
@@ -9,5 +9,3 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: DATABASE_URL
-        sync: false
